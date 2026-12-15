@@ -10,11 +10,21 @@ if (
     "Configura JON_AI_ORIGIN, OLLAMA_BRIDGE_KEY y OLLAMA_MODEL en .env.",
   );
 let last = {};
+async function checkModel() {
+  const response = await fetch("http://127.0.0.1:11434/api/tags", {
+    signal: AbortSignal.timeout(3000),
+    redirect: "error",
+  });
+  const tag = OLLAMA_MODEL.includes(":") ? OLLAMA_MODEL : OLLAMA_MODEL + ":latest";
+  if (!response.ok || !(await response.json()).models.some(m => m.name === tag))
+    throw Error("Modelo local no disponible");
+}
 console.log(
   "Puente de Ollama activo. Mantén esta ventana abierta durante las pruebas.",
 );
 for (;;) {
   try {
+    if (!last.id) await checkModel();
     const response = await fetch(JON_AI_ORIGIN + "/api/v1/bridge", {
       method: "POST",
       redirect: "error",
@@ -39,7 +49,7 @@ for (;;) {
           messages: job.messages,
           stream: false,
           keep_alive: "10m",
-          options: { num_predict: 400 },
+          options: { num_gpu: 0, num_ctx: 512, num_predict: 96 },
         }),
       });
       if (!result.ok) throw Error("Ollama HTTP " + result.status);
@@ -51,5 +61,5 @@ for (;;) {
   } catch (error) {
     console.error("Puente Ollama:", error.message);
   }
-  await new Promise((resolve) => setTimeout(resolve, 3500));
+  await new Promise((resolve) => setTimeout(resolve, last.id ? 250 : 3500));
 }

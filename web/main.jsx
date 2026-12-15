@@ -78,6 +78,32 @@ function App() {
     }
     return result;
   }
+  const [networkError, setNetworkError] = useState(false);
+  useEffect(() => {
+    if (!connection?.cloud) return;
+    let stopped = false;
+    let timer;
+    async function refresh() {
+      try {
+        const health = await api("health", { token: null, base: connection.base });
+        if (stopped) return;
+        const providers = Object.keys(names).filter(key => health[key] === true);
+        setConnection(current => current?.token === connection.token
+          ? { ...current, providers } : current);
+        setProvider(current => providers.includes(current) ? current : providers[0] || "");
+        setNetworkError(false);
+      } catch {
+        if (!stopped) setNetworkError(true);
+      } finally {
+        if (!stopped) timer = setTimeout(refresh, 20000);
+      }
+    }
+    refresh();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [connection?.token, connection?.base]);
   async function action(work) {
     if (busy) return;
     setBusy(true);
@@ -142,7 +168,11 @@ function App() {
   function send(e) {
     e.preventDefault();
     const input = question.trim();
-    if (!input) return;
+    if (!input || (connection && !provider)) return;
+    if (connection && provider === "ollama" && file?.type.startsWith("image/")) {
+      setError("Ollama admite texto y PDF. Quita la imagen para continuar.");
+      return;
+    }
     action(async () => {
       if (connection) {
         const result = await api("messages", {
@@ -331,9 +361,14 @@ function App() {
               <div ref={bottom} />
             </section>
             <form className="compose" onSubmit={send}>
-              {connection && !provider && (
+              {connection?.cloud && networkError && (
+                <p role="status">Sin conexión con la API. Reintentando…</p>
+              )}
+              {connection && !provider && !networkError && (
                 <p>
-                  Configura un proveedor en el servidor para enviar mensajes.
+                  {connection.cloud
+                    ? "Ollama sin conexión. Comprueba que tu PC esté encendida y con la sesión iniciada. Reconectando…"
+                    : "Configura un proveedor en el servidor para enviar mensajes."}
                 </p>
               )}
               {showLedger && (
@@ -372,7 +407,7 @@ function App() {
                     >
                       {connection.providers.map((p) => (
                         <option value={p} key={p}>
-                          {names[p]}
+                          {p === "ollama" ? "Ollama · en línea" : names[p]}
                         </option>
                       ))}
                     </select>
