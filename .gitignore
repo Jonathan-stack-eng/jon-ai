@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.sqlite*
+*.log
+*.apk
+*.ipa
+*.keystore
+*.p12
+*.mobileprovision
+.DS_Store

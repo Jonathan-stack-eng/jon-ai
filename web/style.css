@@ -1,0 +1,240 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f6f0;
+  color: #18271f;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.app {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+aside {
+  background: #18271f;
+  color: #f8f9eb;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 700;
+}
+.brand span {
+  padding: 2px 12px;
+  border-radius: 12px;
+  background: #dfedaa;
+  color: #18271f;
+}
+footer {
+  margin-top: auto;
+  color: #c2cdb9;
+  font-size: 13px;
+}
+.history {
+  display: grid;
+  gap: 8px;
+}
+.history button,
+.new {
+  color: inherit;
+  background: #29382f;
+  border-color: #516051;
+  text-align: left;
+}
+.history button[aria-current] {
+  background: #435542;
+}
+main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px min(5vw, 45px);
+  border-bottom: 1px solid #dedfd3;
+  background: #fffef8;
+}
+.thread {
+  flex: 1;
+  overflow: auto;
+  padding: 32px max(5%, calc((100% - 800px) / 2));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.welcome {
+  margin: auto 0;
+}
+.welcome small {
+  color: #506b3c;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+.welcome h1,
+.login h1 {
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+  margin: 14px 0;
+}
+.welcome p {
+  color: #566558;
+}
+.ideas {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.ideas button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.compose,
+.login {
+  width: min(90%, 800px);
+  margin: 12px auto;
+  background: white;
+  border: 1px solid #dadfd3;
+  border-radius: 18px;
+  padding: 15px;
+  display: grid;
+  gap: 10px;
+}
+.login {
+  max-width: 450px;
+  margin: auto;
+  padding: 26px;
+}
+.login h1 {
+  font-size: 36px;
+}
+label {
+  display: grid;
+  gap: 5px;
+}
+textarea,
+input,
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: #fffef8;
+  border: 1px solid #d9ded1;
+  border-radius: 11px;
+  padding: 9px 13px;
+  max-width: 100%;
+  min-width: 0;
+}
+button {
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+button:hover {
+  filter: brightness(0.95);
+}
+button:disabled {
+  opacity: 0.55;
+}
+textarea {
+  width: 100%;
+  min-height: 70px;
+  resize: vertical;
+}
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.primary {
+  background: #284435;
+  color: white;
+  border-color: #284435;
+}
+.send {
+  margin-left: auto;
+}
+article {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: white;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+article p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+}
+article.user {
+  background: #e5edcc;
+  align-self: flex-end;
+}
+.error {
+  margin: 0 auto 10px;
+  width: min(90%, 800px);
+  color: #812916;
+  padding: 8px;
+  background: #fde7de;
+  border-radius: 8px;
+}
+@media (max-width: 680px) {
+  .app {
+    display: block;
+  }
+  aside {
+    padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 18px;
+    margin-right: auto;
+  }
+  .history {
+    display: flex;
+    overflow: auto;
+    width: 100%;
+  }
+  .history button {
+    min-width: 120px;
+  }
+  aside footer,
+  .history small {
+    display: none;
+  }
+  main {
+    height: calc(100dvh - 60px - env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .thread {
+    padding: 18px 5%;
+  }
+  header {
+    padding: 8px 5%;
+  }
+  .compose {
+    margin: 8px auto;
+  }
+  .login {
+    width: 92%;
+    margin: 12px auto;
+  }
+}

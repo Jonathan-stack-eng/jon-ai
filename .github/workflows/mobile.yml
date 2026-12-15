@@ -1,0 +1,57 @@
+name: Aplicaciones de prueba
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/**', 'ios/**', 'android/**', 'package.json', 'pnpm-lock.yaml', '.github/workflows/mobile.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm android
+      - run: bash ./gradlew --no-daemon :app:assembleDebug
+        working-directory: android
+      - run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Jon-AI.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Jon-AI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jon-AI-Android
+          path: Jon-AI.apk
+          if-no-files-found: error
+  iphone:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm ios
+      - run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          xcrun lipo Payload/App.app/App -verify_arch arm64
+          zip -qry Jon-AI-sin-firmar.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jon-AI-iPhone
+          path: Jon-AI-sin-firmar.ipa
+          if-no-files-found: error

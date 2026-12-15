@@ -1,0 +1,6 @@
+{
+  "appId": "com.jonathancabrera.jonai",
+  "appName": "Jon AI",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
