@@ -238,3 +238,10 @@ article.user {
     margin: 12px auto;
   }
 }
+
+.welcome::before{content:"";display:block;width:152px;height:92px;background:url('./orbit.svg?no-inline') center/contain no-repeat;margin:0 0 12px}
+.ideas button{border:1px solid #d4dfce;background:#fffef9;color:#243f32;padding:15px 18px;border-radius:14px;align-items:center}
+.ideas button:hover,.ideas button:focus-visible{background:#ecf4dc;border-color:#759662}
+.ideas button span{color:#276145;font-size:20px}
+.compose{box-shadow:0 8px 28px #18271f0e}
+@media(max-width:680px),(max-height:740px){.welcome::before{width:88px;height:53px}.ideas button{padding:10px 12px}.welcome h1{font-size:32px}.thread{min-height:0}}
