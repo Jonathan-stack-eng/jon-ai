@@ -3,9 +3,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*-prueba*']
     paths: ['web/**', 'ios/**', 'android/**', 'package.json', 'pnpm-lock.yaml', '.github/workflows/mobile.yml']
 permissions:
   contents: read
+env:
+  VITE_API_ORIGIN: https://jon-ai.jon-contabilidad.workers.dev
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -55,3 +58,22 @@ jobs:
           name: Jon-AI-iPhone
           path: Jon-AI-sin-firmar.ipa
           if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publicar versión de prueba privada
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          sha256sum Jon-AI.apk Jon-AI-sin-firmar.ipa > SHA256SUMS.txt
+          gh release create "$TAG" Jon-AI.apk Jon-AI-sin-firmar.ipa SHA256SUMS.txt --verify-tag --prerelease --title "Jon AI · $TAG" --notes "Android con firma de depuración. Firma personal requerida para instalar el IPA en iPhone. API HTTPS preconfigurada. Requiere invitación para registrarse."

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Capacitor } from "@capacitor/core";
 import "./style.css";
+import { cloudPassword, extractPdf, Recovery } from "./recovery.jsx";
 
 const native = Capacitor.isNativePlatform();
 const names = { openai: "OpenAI", gemini: "Gemini", ollama: "Ollama" };
@@ -31,7 +32,10 @@ function App() {
   const [connection, setConnection] = useState(null),
     [chat, setChat] = useState(blank);
   const [server, setServer] = useState(
-    () => localStorage.getItem("jon-ai.origin") || "",
+    () =>
+      localStorage.getItem("jon-ai.origin") ||
+      import.meta.env.VITE_API_ORIGIN ||
+      "",
   );
   const [provider, setProvider] = useState(""),
     [question, setQuestion] = useState(""),
@@ -62,8 +66,16 @@ function App() {
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-    const result = await response.json();
-    if (!response.ok) throw Error(result.error || "Error de conexión.");
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result) {
+      const detail =
+        result?.error || "El servidor devolvió una respuesta inesperada.";
+      const error = Error(
+        result?.requestId ? detail + " Referencia " + result.requestId : detail,
+      );
+      error.code = result?.code;
+      throw error;
+    }
     return result;
   }
   async function action(work) {
@@ -73,6 +85,11 @@ function App() {
     try {
       await work();
     } catch (e) {
+      if (e.code === "SESSION") {
+        setConnection(null);
+        setChat(blank());
+        setAccount(true);
+      }
       setError(
         e instanceof TypeError || e.name === "TimeoutError"
           ? "No se pudo conectar con la API."
@@ -110,7 +127,11 @@ function App() {
         if ((await api("health", { base })).service !== "jon-ai")
           throw Error("El servidor indicado no es Jon AI.");
       }
+      const health = await api("health", { base });
+      if (health.auth === "cloud-v1")
+        body.password = await cloudPassword(body.email, body.password);
       const result = await api(register ? "register" : "login", { body, base });
+      result.cloud = health.auth === "cloud-v1";
       if (native) localStorage.setItem("jon-ai.origin", base);
       reset();
       setConnection({ ...result, base });
@@ -129,7 +150,11 @@ function App() {
             id: chat.id,
             question: input,
             provider,
-            file: file ? await fileData(file) : undefined,
+            file: file
+              ? connection.cloud && file.type === "application/pdf"
+                ? await extractPdf(file)
+                : await fileData(file)
+              : undefined,
             ledgerToken: showLedger ? ledgerToken.trim() : undefined,
           },
         });
@@ -408,4 +433,8 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <Recovery>
+    <App />
+  </Recovery>,
+);

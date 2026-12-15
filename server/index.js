@@ -82,6 +82,8 @@ export function createApp({
       });
       res.end(JSON.stringify(data));
     };
+    const requestId = randomUUID();
+    res.setHeader("X-Request-ID", requestId);
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
@@ -315,8 +317,15 @@ export function createApp({
         inFlight.delete(user);
       }
     } catch (error) {
-      return json(error.status || 500, {
+      const status = error.status || 500;
+      if (status >= 500)
+        console.error(
+          JSON.stringify({ event: "request_error", requestId, status }),
+        );
+      return json(status, {
         error: error.status ? error.message : "Error interno.",
+        code: status === 401 ? "SESSION" : "REQUEST_ERROR",
+        requestId,
       });
     }
   });

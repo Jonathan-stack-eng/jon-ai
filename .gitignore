@@ -10,3 +10,6 @@ dist/
 *.p12
 *.mobileprovision
 .DS_Store
+.wrangler/
+.dev.vars*
+wrangler.local.jsonc
