@@ -1,6 +1,21 @@
 # Jon AI
 
-Asistente multimodelo de Jonathan Cabrera. Incluye una interfaz React, una API Node.js, historial en SQLite y proyectos para iPhone y Android con Capacitor.
+Asistente web y móvil para conversar sobre documentos y consultar resúmenes contables con distintos proveedores de IA.
+
+[Abrir demostración](https://jon-ai.jon-contabilidad.workers.dev) · [Beta para Android e iPhone](https://github.com/Jonathan-stack-eng/jon-ai/releases/tag/v1.0.2-prueba-beta.1)
+
+Construí una interfaz de chat en React para consultar documentos y explorar cifras de [Jon Contabilidad](https://github.com/Jonathan-stack-eng/jon-contabilidad). El mismo cliente se ejecuta en el navegador, Android e iOS mediante Capacitor.
+
+![Jon AI en modo demostración con sugerencias para analizar documentos y comparar ingresos](docs/vista.png)
+
+La demostración permite recorrer la interfaz con respuestas predefinidas. Las consultas a modelos requieren una sesión y un proveedor activo.
+
+## Del archivo a la respuesta
+
+- El [procesamiento de adjuntos](server/attachments.js) prepara los documentos. Una [prueba con PDF](test/pdf.test.js) verifica la extracción de texto.
+- El [conector contable](server/accounting.js) calcula hasta doce meses de ingresos y gastos. El modelo recibe totales mensuales y el usuario conserva el control de la autorización.
+- Los [adaptadores](server/providers.js) integran OpenAI y Gemini. Para Ollama diseñé un [puente](scripts/ollama-bridge.mjs) que solicita trabajos por HTTPS y mantiene el servidor del modelo en la red local.
+- La [API de Cloudflare](cloud/worker.js) y el servidor Node.js ofrecen el mismo flujo de chat. Las [pruebas](test/cloud.test.js) cubren sesiones y errores de la API.
 
 ## Arranque
 
@@ -61,3 +76,7 @@ La demostración funciona dentro de los proyectos móviles sin conexión. Para i
 ## Verificación
 
 Ejecuta `pnpm test` y `pnpm build`. GitHub Actions ejecuta ambas comprobaciones. Las pruebas usan datos ficticios, respuestas simuladas y una base en memoria.
+
+---
+
+[Jonathan Cabrera](https://github.com/Jonathan-stack-eng) · [LinkedIn](https://www.linkedin.com/in/jonathan-cabrera-16b753243/)
