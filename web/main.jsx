@@ -11,6 +11,16 @@ const ideas = [
   "Resume los puntos clave de mi PDF",
   "Compara ingresos y gastos del último trimestre",
 ];
+const Messages = React.memo(function Messages({ messages, connected }) {
+  const assistant = connected ? "Nimbo AI" : "Nimbo AI · Demostración";
+  return messages.map((message, index) => (
+    <article className={message.role} key={index}>
+      <b>{message.role === "user" ? "Tú" : assistant}</b>
+      <p>{message.content}</p>
+    </article>
+  ));
+});
+
 const blank = () => ({ id: null, messages: [] });
 function localAnswer(question) {
   if (/pdf|documento/i.test(question))
@@ -347,18 +357,7 @@ function App() {
                   </div>
                 </div>
               )}
-              {chat.messages.map((m, i) => (
-                <article className={m.role} key={i}>
-                  <b>
-                    {m.role === "user"
-                      ? "Tú"
-                      : connection
-                        ? "Nimbo AI"
-                        : "Nimbo AI · Demostración"}
-                  </b>
-                  <p>{m.content}</p>
-                </article>
-              ))}
+              <Messages messages={chat.messages} connected={Boolean(connection)} />
               <div ref={bottom} />
             </section>
             <form className="compose" onSubmit={send}>

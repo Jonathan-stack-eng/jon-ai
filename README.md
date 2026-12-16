@@ -6,7 +6,7 @@ Asistente web y móvil para conversar sobre documentos y consultar resúmenes co
 
 Construí una interfaz de chat en React para consultar documentos y explorar cifras de [Jon Contabilidad](https://github.com/Jonathan-stack-eng/jon-contabilidad). El mismo cliente se ejecuta en el navegador, Android e iOS mediante Capacitor.
 
-![Nimbo AI en modo demostración con sugerencias para analizar documentos y comparar ingresos](docs/vista.png)
+![Nimbo AI en modo demostración con sugerencias para analizar documentos y comparar ingresos](.github/vista.png)
 
 La demostración permite recorrer la interfaz con respuestas predefinidas. Las consultas a modelos requieren una sesión y un proveedor activo.
 
