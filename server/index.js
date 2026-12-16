@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,12 +57,12 @@ export function createApp({
   if (existsSync("dist/index.html")) {
     assets.set("/", [
       "text/html; charset=utf-8",
-      readFileSync("dist/index.html"),
+      "dist/index.html",
     ]);
     for (const name of readdirSync("dist/assets")) {
       assets.set("/assets/" + name, [
         name.endsWith(".css") ? "text/css" : "text/javascript",
-        readFileSync("dist/assets/" + name),
+        "dist/assets/" + name,
       ]);
     }
   }
@@ -123,7 +124,8 @@ export function createApp({
       if (req.method === "GET" && assets.has(pathname)) {
         const [type, data] = assets.get(pathname);
         res.setHeader("Content-Type", type);
-        return res.end(data);
+        await pipeline(createReadStream(data), res);
+        return;
       }
       requireValue(pathname.startsWith("/api/v1/"), "Ruta desconocida.", 404);
       const route = pathname.slice(8);
@@ -317,6 +319,7 @@ export function createApp({
         inFlight.delete(user);
       }
     } catch (error) {
+      if (res.destroyed || res.headersSent) return;
       const status = error.status || 500;
       if (status >= 500)
         console.error(

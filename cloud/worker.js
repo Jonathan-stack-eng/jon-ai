@@ -123,8 +123,10 @@ async function handle(req, env, ctx, headers) {
     GEMINI_API_KEY: env.GEMINI_API_KEY,
     GEMINI_MODEL: env.GEMINI_MODEL,
   });
-  if (await bridgeOnline(env))
-    models.ollama = (messages, image) => localModel(env, messages, image);
+  async function enableOllama() {
+    if (await bridgeOnline(env))
+      models.ollama = (messages, image) => localModel(env, messages, image);
+  }
   const list = async (uid) =>
     (
       await db
@@ -154,6 +156,15 @@ async function handle(req, env, ctx, headers) {
       "BAD_CREDENTIALS",
       "Revisa el correo y actualiza la aplicación.",
     );
+    if (route === "login") {
+      const key = "auth-account:" + hex(await digest(email));
+      check(
+        (await env.LIMIT.limit({ key })).success,
+        429,
+        "RATE_LIMIT",
+        "Demasiados intentos. Reintenta en un minuto.",
+      );
+    }
     let uid;
     if (route === "register") {
       check(
@@ -209,6 +220,7 @@ async function handle(req, env, ctx, headers) {
         .bind(Date.now())
         .run(),
     );
+    await enableOllama();
     return json({
       token,
       providers: Object.keys(models),
@@ -227,8 +239,10 @@ async function handle(req, env, ctx, headers) {
     await db.prepare("DELETE FROM sessions WHERE hash=?").bind(hash).run();
     return json({ ok: true });
   }
-  if (route === "chats" && req.method === "GET")
+  if (route === "chats" && req.method === "GET") {
+    await enableOllama();
     return json({ providers: Object.keys(models), chats: await list(uid) });
+  }
   const select = db.prepare(
     "SELECT id,title,messages,revision FROM chats WHERE id=? AND uid=?",
   );
@@ -255,6 +269,7 @@ async function handle(req, env, ctx, headers) {
     "Espera un minuto antes de enviar más consultas.",
   );
   const b = await readJson(req, 5700000);
+  if (b.provider === "ollama") await enableOllama();
   const question = typeof b.question === "string" ? b.question.trim() : "";
   check(
     question.length > 0 && question.length <= 4000,
