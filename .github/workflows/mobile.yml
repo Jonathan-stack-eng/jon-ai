@@ -32,7 +32,7 @@ jobs:
       - run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Jon-AI.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Jon-AI.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Jon-AI-Android
           path: Jon-AI.apk
@@ -53,7 +53,7 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           xcrun lipo Payload/App.app/App -verify_arch arm64
           zip -qry Jon-AI-sin-firmar.ipa Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Jon-AI-iPhone
           path: Jon-AI-sin-firmar.ipa
