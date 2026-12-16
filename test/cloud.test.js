@@ -100,6 +100,14 @@ test("HTTPS API handles native clients, private sessions and reported errors", a
   await call("bridge", 403, {}, pwd);
   await call("bridge", 200, {}, env.OLLAMA_BRIDGE_KEY);
   assert.equal((await call("health", 200)).ollama, true);
+  const limits = [];
+  env.LIMIT.limit = async ({ key }) => {
+    limits.push(key);
+    return { success: !key.startsWith("auth-account:") };
+  };
+  await call("login", 429, credentials);
+  assert.match(limits[0], /^auth:/);
+  assert.match(limits[1], /^auth-account:[a-f0-9]{64}$/);
   await call("logout", 200, {}, session.token);
   await call("chats", 401, null, session.token);
 });
