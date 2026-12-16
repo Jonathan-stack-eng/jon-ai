@@ -10,13 +10,13 @@ importers:
     dependencies:
       '@capacitor/android':
         specifier: 7.4.3
-        version: 7.4.3(@capacitor/core@7.4.3)
+        version: 7.4.3(@capacitor/core@7.6.11)
       '@capacitor/core':
-        specifier: 7.4.3
-        version: 7.4.3
+        specifier: 7.6.11
+        version: 7.6.11
       '@capacitor/ios':
         specifier: 7.4.3
-        version: 7.4.3(@capacitor/core@7.4.3)
+        version: 7.4.3(@capacitor/core@7.6.11)
       pdf-parse:
         specifier: 2.4.5
         version: 2.4.5
@@ -49,8 +49,8 @@ packages:
     engines: {node: '>=20.0.0'}
     hasBin: true
 
-  '@capacitor/core@7.4.3':
-    resolution: {integrity: sha512-wCWr8fQ9Wxn0466vPg7nMn0tivbNVjNy1yL4GvDSIZuZx7UpU2HeVGNe9QjN/quEd+YLRFeKEBLBw619VqUiNg==}
+  '@capacitor/core@7.6.11':
+    resolution: {integrity: sha512-A5nsGGrbne4G067p67H+wT0Nu46kIuWC8vMm0fButl8R7ia7x+j+pwAjEVfkz7ilPu6C0Ab3gwNhLIWp0kLXfQ==}
 
   '@capacitor/ios@7.4.3':
     resolution: {integrity: sha512-VNm7cHODgh3KK/4ZC2rXU9gBlvHii/mYFLI+XMXwq24nhB679QxHhz+pUuI7PatYoM2q4MAL0NR/dRgehKCaSA==}
@@ -779,9 +779,9 @@ packages:
 
 snapshots:
 
-  '@capacitor/android@7.4.3(@capacitor/core@7.4.3)':
+  '@capacitor/android@7.4.3(@capacitor/core@7.6.11)':
     dependencies:
-      '@capacitor/core': 7.4.3
+      '@capacitor/core': 7.6.11
 
   '@capacitor/cli@7.4.3':
     dependencies:
@@ -805,13 +805,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@7.4.3':
+  '@capacitor/core@7.6.11':
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/ios@7.4.3(@capacitor/core@7.4.3)':
+  '@capacitor/ios@7.4.3(@capacitor/core@7.6.11)':
     dependencies:
-      '@capacitor/core': 7.4.3
+      '@capacitor/core': 7.6.11
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:
