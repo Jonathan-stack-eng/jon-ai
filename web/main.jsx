@@ -98,7 +98,7 @@ function App() {
         if (!stopped) timer = setTimeout(refresh, 20000);
       }
     }
-    refresh();
+    timer = setTimeout(refresh, 20000);
     return () => {
       stopped = true;
       clearTimeout(timer);
@@ -150,16 +150,17 @@ function App() {
         )
           throw Error("Escribe el origen HTTPS de tu servidor.");
         base = url.origin;
-        if ((await api("health", { base })).service !== "jon-ai")
-          throw Error("El servidor indicado no es Jon AI.");
       }
       const health = await api("health", { base });
+      if (native && health.service !== "jon-ai")
+        throw Error("El servidor indicado no es Jon AI.");
       if (health.auth === "cloud-v1")
         body.password = await cloudPassword(body.email, body.password);
       const result = await api(register ? "register" : "login", { body, base });
       result.cloud = health.auth === "cloud-v1";
       if (native) localStorage.setItem("jon-ai.origin", base);
       reset();
+      setNetworkError(false);
       setConnection({ ...result, base });
       setProvider(result.providers[0] || "");
       setAccount(false);
