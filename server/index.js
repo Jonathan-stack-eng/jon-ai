@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createReadStream, existsSync, readdirSync } from "node:fs";
+import { readFileSync, statSync, createReadStream, existsSync, readdirSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
@@ -66,6 +66,17 @@ export function createApp({
       ]);
     }
   }
+  // Mantener solo recursos públicos pequeños hasta el próximo reinicio.
+  const cached = new Map();
+  let remaining = 512 * 1024;
+  for (const [, filename] of assets.values()) {
+    if (cached.has(filename)) continue;
+    const stat = statSync(filename, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.size > Math.min(remaining, 256 * 1024)) continue;
+    const content = readFileSync(filename);
+    cached.set(filename, content);
+    remaining -= content.length;
+  }
   const inFlight = new Set();
   let hits = 0,
     reset = 0,
@@ -124,6 +135,8 @@ export function createApp({
       if (req.method === "GET" && assets.has(pathname)) {
         const [type, data] = assets.get(pathname);
         res.setHeader("Content-Type", type);
+        const content = cached.get(data);
+        if (content) return res.end(content);
         await pipeline(createReadStream(data), res);
         return;
       }
