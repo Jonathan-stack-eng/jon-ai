@@ -1,2 +1,5 @@
 minimumReleaseAgeExclude:
   - vite@8.4.3
+
+overrides:
+  "@capacitor/cli>tar": 8.0.5
