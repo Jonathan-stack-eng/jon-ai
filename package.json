@@ -15,7 +15,7 @@
     "ios": "pnpm build && cap sync ios"
   },
   "dependencies": {
-    "@capacitor/android": "7.4.3",
+    "@capacitor/android": "7.4.5",
     "@capacitor/core": "7.4.3",
     "@capacitor/ios": "7.4.3",
     "pdf-parse": "2.4.5",
