@@ -69,7 +69,7 @@ export class Recovery extends React.Component {
     if (!this.state.failed) return this.props.children;
     return (
       <main className="login">
-        <h1>Jon AI se interrumpió</h1>
+        <h1>Nimbo AI se interrumpió</h1>
         <p role="alert">Vuelve a abrir la aplicación para continuar.</p>
         <button onClick={() => location.reload()}>Recargar</button>
       </main>

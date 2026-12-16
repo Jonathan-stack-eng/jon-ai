@@ -1,4 +1,4 @@
-# Jon AI
+# Nimbo AI
 
 Asistente web y móvil para conversar sobre documentos y consultar resúmenes contables con distintos proveedores de IA.
 
@@ -6,7 +6,7 @@ Asistente web y móvil para conversar sobre documentos y consultar resúmenes co
 
 Construí una interfaz de chat en React para consultar documentos y explorar cifras de [Jon Contabilidad](https://github.com/Jonathan-stack-eng/jon-contabilidad). El mismo cliente se ejecuta en el navegador, Android e iOS mediante Capacitor.
 
-![Jon AI en modo demostración con sugerencias para analizar documentos y comparar ingresos](docs/vista.png)
+![Nimbo AI en modo demostración con sugerencias para analizar documentos y comparar ingresos](docs/vista.png)
 
 La demostración permite recorrer la interfaz con respuestas predefinidas. Las consultas a modelos requieren una sesión y un proveedor activo.
 
@@ -27,7 +27,7 @@ pnpm build
 pnpm start
 ```
 
-Abre [Jon AI](http://127.0.0.1:3050). La demostración funciona sin cuentas ni proveedores y usa respuestas fijas. Para activar cuentas copia .env.example a .env y define JON_AI_INVITE con una cadena aleatoria de al menos 16 caracteres. Reinicia el servidor y usa esa invitación al registrarte. La API expira las sesiones al cabo de ocho horas. La interfaz vuelve a pedir acceso al recargar.
+Abre [Nimbo AI](http://127.0.0.1:3050). La demostración funciona sin cuentas ni proveedores y usa respuestas fijas. Para activar cuentas copia .env.example a .env y define JON_AI_INVITE con una cadena aleatoria de al menos 16 caracteres. Reinicia el servidor y usa esa invitación al registrarte. La API expira las sesiones al cabo de ocho horas. La interfaz vuelve a pedir acceso al recargar.
 
 ## Proveedores y archivos
 
@@ -39,11 +39,11 @@ Abre [Jon AI](http://127.0.0.1:3050). La demostración funciona sin cuentas ni p
 
 El selector muestra únicamente proveedores configurados. El modelo debe admitir imágenes para poder describirlas. Los formatos admitidos son PNG, JPEG y WebP. Los PDF necesitan texto seleccionable. El servidor usa hasta 15 páginas y 20.000 caracteres. Cada archivo debe pesar como máximo 4 MB.
 
-Al enviar una consulta los adjuntos o los totales incluidos se procesan con el proveedor elegido. Jon AI almacena la pregunta y la respuesta, que puede reproducir parte de esos datos. Las imágenes, el PDF y el token contable quedan fuera del historial. Las conversaciones tienen un máximo de 50 turnos y cada cuenta admite hasta 100 conversaciones.
+Al enviar una consulta los adjuntos o los totales incluidos se procesan con el proveedor elegido. Nimbo AI almacena la pregunta y la respuesta, que puede reproducir parte de esos datos. Las imágenes, el PDF y el token contable quedan fuera del historial. Las conversaciones tienen un máximo de 50 turnos y cada cuenta admite hasta 100 conversaciones.
 
 ## Jon Contabilidad
 
-Inicia sesión en [Jon Contabilidad](https://jon-contabilidad.jon-contabilidad.workers.dev/) desde el navegador. En las herramientas de desarrollador abre Aplicación → Almacenamiento de sesión y copia el valor de `jon-session`. Equivale a tu sesión contable. Pégalo únicamente en **Contabilidad** dentro de tu instalación de confianza de Jon AI. Al cerrar sesión en Jon Contabilidad el token se revoca. El asistente lee una vez el libro con tu permiso y añade hasta doce meses de ingresos y gastos agregados en USD. No tiene rutas para crear o modificar asientos. La respuesta sirve para explorar cifras y puede contener errores de interpretación.
+Inicia sesión en [Jon Contabilidad](https://jon-contabilidad.jon-contabilidad.workers.dev/) desde el navegador. En las herramientas de desarrollador abre Aplicación → Almacenamiento de sesión y copia el valor de `jon-session`. Equivale a tu sesión contable. Pégalo únicamente en **Contabilidad** dentro de tu instalación de confianza de Nimbo AI. Al cerrar sesión en Jon Contabilidad el token se revoca. El asistente lee una vez el libro con tu permiso y añade hasta doce meses de ingresos y gastos agregados en USD. No tiene rutas para crear o modificar asientos. La respuesta sirve para explorar cifras y puede contener errores de interpretación.
 
 ## Estructura
 

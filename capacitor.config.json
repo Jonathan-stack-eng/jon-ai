@@ -1,6 +1,6 @@
 {
   "appId": "com.jonathancabrera.jonai",
-  "appName": "Jon AI",
+  "appName": "Nimbo AI",
   "webDir": "dist",
   "server": { "androidScheme": "https" }
 }

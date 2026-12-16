@@ -7,17 +7,17 @@ import { cloudPassword, extractPdf, Recovery } from "./recovery.jsx";
 const native = Capacitor.isNativePlatform();
 const names = { openai: "OpenAI", gemini: "Gemini", ollama: "Ollama" };
 const ideas = [
-  "¿Qué puedo hacer con Jon AI?",
+  "¿Qué puedo hacer con Nimbo AI?",
   "Resume los puntos clave de mi PDF",
   "Compara ingresos y gastos del último trimestre",
 ];
 const blank = () => ({ id: null, messages: [] });
 function localAnswer(question) {
   if (/pdf|documento/i.test(question))
-    return "Conecta un proveedor e inicia sesión para adjuntar un PDF. Jon AI extrae el texto de las primeras 15 páginas y lo usa como referencia.";
+    return "Conecta un proveedor e inicia sesión para adjuntar un PDF. Nimbo AI extrae el texto de las primeras 15 páginas y lo usa como referencia.";
   if (/gasto|contab|ingreso/i.test(question))
     return "En una sesión, abre Contabilidad y autoriza la lectura con un token de Jon Contabilidad. El asistente recibe totales mensuales en USD. Aquí estás viendo una respuesta de demostración.";
-  return "Estás en la demostración de Jon AI. Puedes explorar la interfaz y abrir una conversación nueva. Inicia sesión con una API configurada para consultar OpenAI, Gemini u Ollama.";
+  return "Estás en la demostración de Nimbo AI. Puedes explorar la interfaz y abrir una conversación nueva. Inicia sesión con una API configurada para consultar OpenAI, Gemini u Ollama.";
 }
 function fileData(file) {
   return new Promise((resolve, reject) => {
@@ -153,7 +153,7 @@ function App() {
       }
       const health = await api("health", { base });
       if (native && health.service !== "jon-ai")
-        throw Error("El servidor indicado no es Jon AI.");
+        throw Error("El servidor indicado no es Nimbo AI.");
       if (health.auth === "cloud-v1")
         body.password = await cloudPassword(body.email, body.password);
       const result = await api(register ? "register" : "login", { body, base });
@@ -211,7 +211,7 @@ function App() {
     <div className="app">
       <aside>
         <div className="brand">
-          <span>J</span> Jon AI
+          <span>J</span> Nimbo AI
         </div>
         <button className="new" disabled={busy} onClick={reset}>
           ＋ Nueva conversación
@@ -353,8 +353,8 @@ function App() {
                     {m.role === "user"
                       ? "Tú"
                       : connection
-                        ? "Jon AI"
-                        : "Jon AI · Demostración"}
+                        ? "Nimbo AI"
+                        : "Nimbo AI · Demostración"}
                   </b>
                   <p>{m.content}</p>
                 </article>
