@@ -97,9 +97,21 @@ test("HTTPS API handles native clients, private sessions and reported errors", a
     ).code,
     "CHAT_NOT_FOUND",
   );
+  assert.deepEqual((await call("chats", 200, null, session.token)).chats, []);
+  const { id } = sqlite.prepare("SELECT id FROM users WHERE email=?").get(credentials.email);
+  sqlite.exec("INSERT INTO users VALUES ('other','other@example.invalid','s','h')");
+  const add = sqlite.prepare("INSERT INTO chats VALUES (?,?,?,?,'[]',0)");
+  add.run("other", "other", "Privado", 999);
+  for (let i = 0; i < 105; i++) add.run(String(i), id, 'Título "A"', i);
+  const history = await call("chats", 200, null, session.token);
+  assert.equal(history.chats.length, 100);
+  assert.deepEqual(history.chats[0], { id: "104", title: 'Título "A"', updated: 104 });
+  assert.equal(history.chats.at(-1).id, "5");
+  assert.ok(!history.providers.includes("ollama"));
   await call("bridge", 403, {}, pwd);
   await call("bridge", 200, {}, env.OLLAMA_BRIDGE_KEY);
   assert.equal((await call("health", 200)).ollama, true);
+  assert.ok((await call("chats", 200, null, session.token)).providers.includes("ollama"));
   const limits = [];
   env.LIMIT.limit = async ({ key }) => {
     limits.push(key);

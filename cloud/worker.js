@@ -229,6 +229,24 @@ async function handle(req, env, ctx, headers) {
   }
   check(bearer, 401, "SESSION", "Inicia sesión.");
   const hash = hex(await digest(bearer));
+  if (route === "chats" && req.method === "GET") {
+    // Una lectura de D1 para la sesión, el puente y los 100 títulos más recientes.
+    const row = await db.prepare(`
+      SELECT b.seen, (
+        SELECT json_group_array(json_object('id', id, 'title', title, 'updated', updated))
+        FROM (SELECT id, title, updated FROM chats
+              WHERE uid = s.uid ORDER BY updated DESC LIMIT 100)
+      ) AS chats
+      FROM sessions s LEFT JOIN bridge b ON b.id = 1
+      WHERE s.hash = ? AND s.expires > ?
+    `).bind(hash, Date.now()).first();
+    check(row, 401, "SESSION", "La sesión expiró. Inicia sesión de nuevo.");
+    const available = Object.keys(models);
+    if (env.OLLAMA_BRIDGE_KEY && Date.now() - (row.seen ?? 0) < 35000)
+      available.push("ollama");
+    headers.set("Content-Type", "application/json");
+    return new Response(`{"providers":${JSON.stringify(available)},"chats":${row.chats}}`, { headers });
+  }
   const session = await db
     .prepare("SELECT uid FROM sessions WHERE hash=? AND expires>?")
     .bind(hash, Date.now())
@@ -238,10 +256,6 @@ async function handle(req, env, ctx, headers) {
   if (route === "logout" && req.method === "POST") {
     await db.prepare("DELETE FROM sessions WHERE hash=?").bind(hash).run();
     return json({ ok: true });
-  }
-  if (route === "chats" && req.method === "GET") {
-    await enableOllama();
-    return json({ providers: Object.keys(models), chats: await list(uid) });
   }
   const select = db.prepare(
     "SELECT id,title,messages,revision FROM chats WHERE id=? AND uid=?",
