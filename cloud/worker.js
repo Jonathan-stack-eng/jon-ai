@@ -307,7 +307,10 @@ async function handle(req, env, ctx, headers) {
   check(!b.id || chat, 404, "CHAT_NOT_FOUND", "Conversación inexistente.");
   const history = chat ? JSON.parse(chat.messages) : [];
   check(
-    history.length < 100 && (chat || (await list(uid)).length < 100),
+    history.length <= 98 && (chat || !(await db
+      .prepare("SELECT 1 AS full FROM chats WHERE uid=? LIMIT 1 OFFSET 99")
+      .bind(uid)
+      .first())),
     409,
     "CHAT_LIMIT",
     "Llegaste al límite del historial.",
